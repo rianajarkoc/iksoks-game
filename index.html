@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<canvas id="myCanvas" width="450" height="450" onclick="Crtaj(event)">
+Your browser does not support the HTML canvas tag.
+</canvas>
+
+<script>
+var canvasSetup = document.getElementById("myCanvas");
+var ctx = canvasSetup.getContext("2d");
+
+// Nacrtaj mrežu
+for (let i = 1; i <= 2; i++) {
+    ctx.beginPath();
+    ctx.moveTo(150 * i, 0);
+    ctx.lineTo(150 * i, 450);
+    ctx.moveTo(0, 150 * i);
+    ctx.lineTo(450, 150 * i);
+    ctx.stroke();
+}
+
+// redoslijed igrača (0 = O, 1 = X)
+var broj = 0;
+
+// matrica 3x3 za čuvanje zauzetih polja
+var polja = [
+    [null, null, null],
+    [null, null, null],
+    [null, null, null]
+];
+
+function Crtaj(event) {
+    const elemLeft = myCanvas.offsetLeft + myCanvas.clientLeft;
+    const elemTop = myCanvas.offsetTop + myCanvas.clientTop;
+    const x = event.pageX - elemLeft;
+    const y = event.pageY - elemTop;
+
+    // izračun indeksa polja
+    const kolona = Math.floor(x / 150);
+    const red = Math.floor(y / 150);
+
+    // ako je polje već zauzeto — ne radi ništa
+    if (polja[red][kolona] !== null) {
+        return;
+    }
+
+    // označi polje kao zauzeto
+    polja[red][kolona] = broj;
+
+    // izračunaj centar polja
+    const centarX = kolona * 150 + 75;
+    const centarY = red * 150 + 75;
+
+    if (broj === 0) {
+        // nacrtaj krug (O)
+        ctx.beginPath();
+        ctx.fillStyle = "red";
+        ctx.arc(centarX, centarY, 60, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.fillStyle = "black";
+        broj = 1;
+    } else {
+        // nacrtaj križić (X)
+        ctx.beginPath();
+        ctx.moveTo(centarX - 55, centarY - 55);
+        ctx.lineTo(centarX + 55, centarY + 55);
+        ctx.moveTo(centarX - 55, centarY + 55);
+        ctx.lineTo(centarX + 55, centarY - 55);
+        ctx.stroke();
+        broj = 0;
+    }
+}
+</script>
+</body>
+</html>
